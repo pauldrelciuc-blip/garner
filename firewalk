@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Garner Birmingham South East - Fire Walk</title>
+
+<style>
+body{
+    font-family:Arial,sans-serif;
+    background:#f5f5f5;
+    max-width:600px;
+    margin:auto;
+    padding:20px;
+}
+
+h1{
+    text-align:center;
+}
+
+.card{
+    background:white;
+    padding:20px;
+    border-radius:10px;
+    margin-bottom:20px;
+    box-shadow:0 2px 5px rgba(0,0,0,.1);
+}
+
+input,button{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    font-size:16px;
+    box-sizing:border-box;
+}
+
+button{
+    cursor:pointer;
+}
+
+#walk{
+    display:none;
+}
+
+#progress{
+    font-size:20px;
+    font-weight:bold;
+    margin-bottom:15px;
+}
+</style>
+
+</head>
+
+<body>
+
+<h1>Garner Birmingham South East</h1>
+<h3 style="text-align:center;">Fire Walk</h3>
+
+<div class="card">
+
+<label>Staff Name</label>
+
+<input
+id="staffName"
+placeholder="Enter your name">
+
+<button onclick="startWalk()">
+Start Fire Walk
+</button>
+
+</div>
+
+<div id="walk">
+
+<div class="card">
+
+<div id="progress">
+0 / 15 Completed
+</div>
+
+<input
+id="qr"
+placeholder="Scan or type FIRE01">
+
+<button onclick="scanQR()">
+Record Checkpoint
+</button>
+
+</div>
+
+<div class="card">
+
+<h3>Completed</h3>
+
+<div id="results">
+No checkpoints scanned.
+</div>
+
+</div>
+
+<button onclick="emailReport()">
+Email Report
+</button>
+
+</div>
+
+<script>
+
+const locations=[
+"Main Entrance",
+"Bar Fire Exit",
+"Restaurant Sliding Door",
+"Laundry Fire Exit by Room 150",
+"By Room 144",
+"Bottom of Brunel Stair Fire Exit",
+"By Room 135",
+"By Room 131",
+"By Room 123",
+"By Room 111",
+"By Room 115",
+"By Room 116",
+"By Room 122",
+"By Room 101",
+"By Room 151"
+];
+
+let completed=[];
+
+let timestamps={};
+
+let staff="";
+
+function startWalk(){
+
+staff=document.getElementById("staffName").value;
+
+if(staff==""){
+
+alert("Enter your name");
+
+return;
+
+}
+
+document.getElementById("walk").style.display="block";
+
+}
+
+function scanQR(){
+
+let code=document.getElementById("qr").value.toUpperCase();
+
+let number=parseInt(code.replace("FIRE",""))-1;
+
+if(number<0 || number>=15){
+
+alert("Invalid QR Code");
+
+return;
+
+}
+
+if(completed.includes(number)){
+
+alert("Already scanned");
+
+return;
+
+}
+
+completed.push(number);
+
+timestamps[number]=new Date().toLocaleString();
+
+updateScreen();
+
+document.getElementById("qr").value="";
+
+}
+
+function updateScreen(){
+
+document.getElementById("progress").innerHTML=
+completed.length+" / 15 Completed";
+
+let html="";
+
+completed.forEach(i=>{
+
+html+="✅ "+locations[i]+"<br>";
+
+html+=timestamps[i]+"<br><br>";
+
+});
+
+document.getElementById("results").innerHTML=html;
+
+}
+
+function emailReport(){
+
+let body="Fire Walk Report\n\n";
+
+body+="Staff: "+staff+"\n\n";
+
+completed.forEach(i=>{
+
+body+=locations[i]+" - "+timestamps[i]+"\n";
+
+});
+
+window.location.href=
+"mailto:?subject=Fire Walk Report&body="+encodeURIComponent(body);
+
+}
+
+</script>
+
+</body>
+</html>
